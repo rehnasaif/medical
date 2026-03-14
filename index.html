@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmergencyAssist | Fast Response Medical System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i> RapidCare Connect
+        </div>
+        <nav>
+            <ul id="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#hospitals">Hospitals</a></li>
+                <li><a href="login.html">Login</a></li>
+                <li><a href="register.html">Register</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-heartbeat"></div>
+        <div class="icon-heartbeat" style="font-size: 4rem; margin-bottom: 20px; z-index: 1;">
+            <i class="fas fa-heartbeat"></i>
+        </div>
+        <h1 style="z-index: 1;">RapidCare Emergency Network</h1>
+        <p style="z-index: 1;">Instant Medical Assistance at Your Doorstep. <br><strong>Fast. Secure. Reliable.</strong>
+        </p>
+
+        <div class="sos-container">
+            <button class="sos-btn" id="sos-trigger">
+                <i class="fas fa-ambulance animate-drive"></i>
+                <span>Push for Help</span>
+                <div class="loader"></div>
+            </button>
+        </div>
+        <div id="status-msg"></div>
+    </section>
+
+    <section class="info-section glass"
+        style="margin: 40px auto; padding: 60px 20px; max-width: 1000px; text-align: center;">
+        <h2 style="margin-bottom: 40px; color: var(--primary);">Why Choose RapidCare</h2>
+        <div class="stat-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px;">
+            <div class="info-card">
+                <i class="fas fa-clock" style="font-size: 2.5rem; color: var(--accent-red); margin-bottom: 15px;"></i>
+                <h3>24/7 Support</h3>
+                <p>Round-the-clock emergency medical coordination.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-user-md" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 15px;"></i>
+                <h3>Verified Teams</h3>
+                <p>Connecting you only to certified medical facilities.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-lock" style="font-size: 2.5rem; color: var(--success); margin-bottom: 15px;"></i>
+                <h3>Secure Records</h3>
+                <p>Your health documents stay encrypted and private.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-shipping-fast"
+                    style="font-size: 2.5rem; color: var(--accent-red); margin-bottom: 15px;"></i>
+                <h3>Local Response</h3>
+                <p>Optimized for your area and surrounding regions.</p>
+            </div>
+        </div>
+    </section>
+
+    <section style="background: var(--secondary); padding: 80px 20px; text-align: center;">
+        <h2 style="margin-bottom: 50px; color: var(--primary);">How It Works</h2>
+        <div
+            style="display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; max-width: 1200px; margin: 0 auto;">
+            <div class="step-card"
+                style="flex: 1; min-width: 250px; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft);">
+                <div
+                    style="width: 60px; height: 60px; background: var(--accent-red); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 20px;">
+                    1</div>
+                <h3>Press SOS</h3>
+                <p>One-tap emergency trigger captures your GPS and medical profile.</p>
+            </div>
+            <div class="step-card"
+                style="flex: 1; min-width: 250px; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft);">
+                <div
+                    style="width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 20px;">
+                    2</div>
+                <h3>Hospital Confirms</h3>
+                <p>The nearest hospital verifies the request and assigns a team.</p>
+            </div>
+            <div class="step-card"
+                style="flex: 1; min-width: 250px; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft);">
+                <div
+                    style="width: 60px; height: 60px; background: var(--success); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 20px;">
+                    3</div>
+                <h3>Team Arrives</h3>
+                <p>Track the medical team in real-time as they approach your location.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emergency Modal -->
+    <div class="modal-overlay" id="sos-modal">
+        <div class="modal-content glass">
+            <span class="close-modal" id="close-modal">&times;</span>
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Emergency Details</h2>
+                <p>Please provide critical information for the responders.</p>
+            </div>
+            <form class="modal-form" id="sos-form">
+                <div class="form-group">
+                    <input type="text" id="p-name" placeholder="Patient Full Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="p-phone" placeholder="Emergency Phone Number" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="p-email" placeholder="Email Address">
+                </div>
+                <div class="form-group">
+                    <textarea id="p-symptoms"
+                        placeholder="Describe Symptoms (e.g., Chest pain, injury, difficulty breathing)"
+                        required></textarea>
+                </div>
+                <button type="submit" class="btn" style="background: var(--accent-red);">DISPATCH SOS</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container" id="hospitals">
+        <h2 style="text-align: center; margin-bottom: 50px; font-size: 2.5rem; color: var(--primary);">
+            <i class="fas fa-hospital-alt icon-hospital"></i> Emergency Care Facilities
+        </h2>
+        <div class="card-grid" id="hospital-list">
+            <!-- Dynamic Hospital Cards -->
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <h2 style="color: var(--accent-red); margin-bottom: 20px;"><i class="fas fa-shield-alt"></i> 24/7 Monitoring
+                Active</h2>
+            <p style="margin-bottom: 20px; opacity: 0.8;">&copy; 2026 Emergency Home Medical Assistance System.</p>
+            <p><i class="fas fa-phone-alt icon-phone"></i> EMERGENCY SUPPORT:</p>
+            <a href="tel:04722850259" class="emergency-link">0472-2850259</a>
+            <p style="margin-top: 20px;"><i class="fab fa-google icon-email"></i> Contact via Gmail: <a
+                    href="mailto:chckuttichal@gmail.com" style="color: white;">chckuttichal@gmail.com</a></p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { dataService } from './DataService.js';
+
+        const sosBtn = document.getElementById('sos-trigger');
+        const statusMsg = document.getElementById('status-msg');
+        const hospitalList = document.getElementById('hospital-list');
+        const sosModal = document.getElementById('sos-modal');
+        const sosForm = document.getElementById('sos-form');
+        const closeModal = document.getElementById('close-modal');
+
+        let userCoords = null;
+
+        // Initialize Page
+        async function init() {
+            // Attempt to get location proactively for distance calculations
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    renderHospitals();
+                }, () => {
+                    renderHospitals(); // Render with default or no stats if denied
+                });
+            } else {
+                renderHospitals();
+            }
+            updateNav();
+        }
+
+        // --- Nav & Hospital Rendering ---
+        function updateNav() {
+            const user = dataService.getCurrentUser();
+            const navLinks = document.getElementById('nav-links');
+            if (user) {
+                navLinks.innerHTML = `
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#hospitals">Hospitals</a></li>
+                    <li><a href="patient_dashboard.html">Dashboard</a></li>
+                    <li><a href="#" id="logout-btn">Logout</a></li>
+                `;
+                document.getElementById('logout-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    dataService.logout();
+                    window.location.reload();
+                });
+
+                // Pre-fill form if logged in
+                document.getElementById('p-name').value = user.username || '';
+                document.getElementById('p-email').value = user.email || '';
+            }
+        }
+
+        function renderHospitals() {
+            let hospitals = dataService.getHospitals();
+
+            // Calculate distances and attach to objects for sorting
+            if (userCoords) {
+                hospitals = hospitals.map(h => ({
+                    ...h,
+                    distance: dataService.calculateDistance(userCoords.lat, userCoords.lng, h.lat, h.lng)
+                }));
+                // Sort by distance
+                hospitals.sort((a, b) => (a.distance || 9999) - (b.distance || 9999));
+            }
+
+            hospitalList.innerHTML = hospitals.map((h, index) => {
+                const isNearest = index === 0 && userCoords;
+                return `
+                <div class="card ${isNearest ? 'nearest-highlight' : ''}">
+                    <div class="card-img" style="background-image: url('${h.image}')"></div>
+                    <div class="card-content">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <span class="status-badge status-${h.status}">${h.status}</span>
+                            ${h.distance !== undefined ? `<span class="distance-tag">${h.distance.toFixed(1)} km away</span>` : ''}
+                        </div>
+                        <h3><i class="fas fa-hospital icon-hospital"></i> ${h.name}</h3>
+                        <p><i class="fas fa-map-marker-alt icon-location"></i> ${h.address}</p>
+                        <p><i class="fas fa-clock" style="color: var(--primary);"></i> Emergency: ${h.emergencyService || '24/7'}</p>
+                        <p><a href="tel:${h.phone}" class="clickable-phone"><i class="fas fa-phone-alt icon-phone"></i> ${h.phone}</a></p>
+                        <p><i class="fab fa-google icon-email" style="font-size: 0.8rem;"></i> ${h.email}</p>
+                        <button class="btn" onclick="window.location.href='tel:${h.phone}'">
+                            <i class="fas fa-phone"></i> Contact Facility
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // --- Advanced SOS Flow ---
+        sosBtn.addEventListener('click', async () => {
+            // 1. Request GPS Permission
+            sosBtn.classList.add('loading');
+            statusMsg.innerHTML = '<i class="fas fa-satellite-dish fa-spin"></i> Initializing GPS...';
+            statusMsg.style.opacity = "1";
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userCoords = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        sosBtn.classList.remove('loading');
+                        statusMsg.innerHTML = '<i class="fas fa-check-circle"></i> GPS Location Captured.';
+
+                        // 2. Show Modal for Details
+                        sosModal.style.display = 'flex';
+                        renderHospitals(); // Update list with new location
+                    },
+                    (error) => {
+                        sosBtn.classList.remove('loading');
+                        statusMsg.innerHTML = '<i class="fas fa-times-circle"></i> GPS Permission Denied.';
+                    }
+                );
+            } else {
+                sosBtn.classList.remove('loading');
+                statusMsg.innerText = "Geolocation not supported.";
+            }
+        });
+
+        closeModal.onclick = () => sosModal.style.display = 'none';
+        window.onclick = (event) => { if (event.target == sosModal) sosModal.style.display = 'none'; }
+
+        sosForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const patientData = {
+                id: dataService.getCurrentUser()?.id || null,
+                name: document.getElementById('p-name').value,
+                phone: document.getElementById('p-phone').value,
+                email: document.getElementById('p-email').value,
+                symptoms: document.getElementById('p-symptoms').value
+            };
+
+            sosModal.style.display = 'none';
+            sosBtn.classList.add('loading');
+            statusMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Dispatching emergency responders...';
+
+            try {
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                const result = await dataService.triggerSOS(userCoords.lat, userCoords.lng, patientData);
+
+                if (result.success) {
+                    statusMsg.innerHTML = `
+                        <div class="animate-pop" style="background: rgba(46, 125, 50, 0.95); padding: 25px 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); color: white; text-align: center;">
+                            <i class="fas fa-clock" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <h3 style="margin-bottom: 10px;">Request Sent!</h3>
+                            <p style="margin-bottom: 15px;">Nearest Hospital: <strong>${result.nearestHospital}</strong></p>
+                            <p style="margin-bottom: 20px;">Request is pending hospital confirmation. You will receive an email once dispatched.</p>
+                            
+                            <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                                <p style="font-size: 0.9rem; opacity: 0.9;">Call Ambulance Directly:</p>
+                                <h2 style="margin: 5px 0;">${result.hospitalPhone}</h2>
+                            </div>
+
+                            <a href="tel:${result.hospitalPhone}" class="btn" style="background: white; color: var(--success); font-weight: 700;">
+                                <i class="fas fa-phone-alt"></i> CALL NOW
+                            </a>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                statusMsg.innerHTML = '<i class="fas fa-times-circle"></i> Connection error. Dial 911.';
+            } finally {
+                sosBtn.classList.remove('loading');
+            }
+        });
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>

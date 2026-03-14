@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Dashboard | EmergencyAssist</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .request-card {
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .request-info h4 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .request-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-emergency {
+            background: #fff1f0;
+            color: #f5222d;
+            border: 1px solid #ffa39e;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+            width: auto;
+            margin-top: 0;
+        }
+
+        .status-tag {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff7e6;
+            color: #d46b08;
+        }
+
+        .status-accepted {
+            background: #e6f7ff;
+            color: #096dd9;
+        }
+
+        .status-completed {
+            background: #f6ffed;
+            color: #389e0d;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-heartbeat icon-heartbeat"></i> EmergencyAssist
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="header-actions">
+            <div>
+                <h1 id="hospital-display-name"><i class="fas fa-hospital-alt"></i> Loading...</h1>
+                <p id="hospital-display-email" class="text-muted">facility@medical.com</p>
+            </div>
+            <div style="text-align: right;">
+                <p style="font-size: 0.8rem; font-weight: 700; margin-bottom: 5px;">FACILITY AVAVILABILITY</p>
+                <label class="switch">
+                    <input type="checkbox" id="availability-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="hospital-grid">
+            <!-- Left: Live Monitor -->
+            <div class="monitor-card glass">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3><i class="fas fa-satellite-dish"></i> Emergency Monitor</h3>
+                    <div id="live-indicator" style="color: var(--success); font-weight: 700; font-size: 0.8rem;">
+                        <span class="status-badge status-Available">LIVE CONNECTION</span>
+                    </div>
+                </div>
+                <div id="request-monitor">
+                    <!-- Dynamic Monitor Feed -->
+                </div>
+            </div>
+
+            <!-- Right: Facility Profile -->
+            <div class="glass" style="padding: 25px; height: fit-content;">
+                <h3><i class="fas fa-cog"></i> Management</h3>
+                <div style="margin-top: 20px;">
+                    <div class="detail-item">
+                        <small class="text-muted">Primary Phone</small>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span id="display-phone">0472-2850259</span>
+                            <button class="btn btn-secondary btn-sm" onclick="editField('phone')"><i
+                                    class="fas fa-edit"></i></button>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <small class="text-muted">Facility Email</small>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span id="display-email">chc@gmail.com</span>
+                            <button class="btn btn-secondary btn-sm" onclick="editField('email')"><i
+                                    class="fas fa-edit"></i></button>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <small class="text-muted">Operational Address</small>
+                        <p id="display-address" style="font-size: 0.85rem; margin-top: 5px;">Kuttichal, Kerala</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 20px;" onclick="location.reload()">
+                    <i class="fas fa-sync"></i> Refresh Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { dataService } from './DataService.js';
+
+        const user = dataService.getCurrentUser();
+        if (!user || user.role !== 'hospital') {
+            window.location.href = 'login.html';
+        }
+
+        // Link to the specific hospital data
+        let hospital = dataService.getHospitals().find(h => h.id === user.hospitalId) || dataService.getHospitals()[0];
+
+        function init() {
+            renderFacilityInfo();
+            renderRequests();
+
+            // Availability Toggle
+            const toggle = document.getElementById('availability-toggle');
+            toggle.checked = hospital.status === 'Available';
+            toggle.onchange = (e) => {
+                const newStatus = e.target.checked ? 'Available' : 'Busy';
+                dataService.updateHospital(hospital.id, { status: newStatus });
+                hospital.status = newStatus;
+                alert(`Facility status set to ${newStatus}`);
+            };
+
+            // Auto-refresh monitor every 10 seconds
+            setInterval(() => {
+                renderRequests();
+            }, 10000);
+
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                dataService.logout();
+                window.location.href = 'index.html';
+            });
+        }
+
+        function renderFacilityInfo() {
+            document.getElementById('hospital-display-name').innerHTML = `<i class="fas fa-hospital-alt"></i> ${hospital.name}`;
+            document.getElementById('hospital-display-email').innerText = user.email;
+            document.getElementById('display-phone').innerHTML = `<a href="tel:${hospital.phone}" class="clickable-phone"><i class="fas fa-phone-alt"></i> ${hospital.phone}</a>`;
+            document.getElementById('display-email').innerText = hospital.email;
+            document.getElementById('display-address').innerText = hospital.address;
+        }
+
+        window.editField = (field) => {
+            const newVal = prompt(`Enter new ${field}:`, hospital[field]);
+            if (newVal) {
+                const update = {};
+                update[field] = newVal;
+                dataService.updateHospital(hospital.id, update);
+                hospital[field] = newVal;
+                renderFacilityInfo();
+            }
+        };
+
+        window.handleRequest = (requestId, status) => {
+            if (status === 'rejected') {
+                if (!confirm('Are you sure you want to REJECT this emergency? This will reassign it.')) return;
+            }
+            dataService.updateRequestStatus(requestId, status);
+            renderRequests();
+        };
+
+        function renderRequests() {
+            const allRequests = JSON.parse(localStorage.getItem('requests') || '[]');
+            const myRequests = allRequests.filter(r => r.hospitalId === hospital.id);
+
+            const container = document.getElementById('request-monitor');
+            if (myRequests.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 60px; color: var(--text-muted);">
+                        <i class="fas fa-check-circle fa-3x" style="opacity: 0.2; margin-bottom: 15px;"></i>
+                        <p>No active emergencies assigned to this facility.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = myRequests.reverse().map(r => `
+                <div class="request-card glass ${r.status === 'pending' ? 'incoming-pulse' : ''}" style="display: block;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                                <span class="badge badge-emergency">SOS EMERGENCY</span>
+                                <span class="status-tag status-${r.status}">${r.status.replace('_', ' ')}</span>
+                            </div>
+                            <h4 style="margin: 5px 0;">Patient: ${r.patientName}</h4>
+                            <small class="text-muted"><i class="fas fa-map-marker-alt"></i> ${r.lat.toFixed(6)}, ${r.lng.toFixed(6)} (${r.distance.toFixed(1)} km away)</small>
+                        </div>
+                        <div class="action-btns">
+                            <button class="btn btn-secondary btn-sm" onclick="window.open('https://www.google.com/maps?q=${r.lat},${r.lng}', '_blank')">MAP</button>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.03); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                        <strong>Symptoms:</strong> ${r.symptoms || 'Not reported'}
+                    </div>
+
+                    <div class="action-btns" style="width: 100%;">
+                        ${r.status === 'pending' ? `
+                            <button class="btn btn-sm" style="flex: 2;" onclick="handleRequest(${r.id}, 'accepted')">ACCEPT DISPATCH</button>
+                            <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="handleRequest(${r.id}, 'rejected')">REJECT</button>
+                        ` : ''}
+                        ${r.status === 'accepted' ? `
+                            <button class="btn btn-sm" style="flex: 1; background: var(--primary);" onclick="handleRequest(${r.id}, 'on_the_way')">MARK AS DISPATCHED</button>
+                        ` : ''}
+                        ${r.status === 'on_the_way' ? `
+                            <button class="btn btn-sm" style="flex: 1; background: var(--success);" onclick="handleRequest(${r.id}, 'completed')">MARK ARRIVED/DONE</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>

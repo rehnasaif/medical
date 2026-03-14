@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | EmergencyAssist</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-shield-alt icon-shield"></i> EmergencyAssist ADMIN
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="dashboard-container">
+        <header class="glass" style="margin-bottom: 20px; padding: 20px; border-radius: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="font-size: 1.5rem; color: var(--primary);"><i class="fas fa-tools"></i> Control Center
+                    </h1>
+                    <p id="admin-name" class="text-muted">Administrator</p>
+                </div>
+                <div class="status-badge status-completed"><i class="fas fa-shield-check"></i> Super-User Active</div>
+            </div>
+        </header>
+
+        <div class="admin-grid">
+            <!-- Sidebar -->
+            <div class="admin-sidebar">
+                <button class="admin-tab-btn active" id="btn-analytics"><i class="fas fa-chart-line"></i>
+                    Analytics</button>
+                <button class="admin-tab-btn" id="btn-hospitals"><i class="fas fa-hospital"></i> Hospitals</button>
+                <button class="admin-tab-btn" id="btn-patients"><i class="fas fa-users"></i> Patients</button>
+                <button class="admin-tab-btn" id="btn-emergencies"><i class="fas fa-broadcast-tower"></i> Emergency
+                    Feed</button>
+                <button class="admin-tab-btn" id="btn-database"><i class="fas fa-database"></i> Database</button>
+            </div>
+
+            <!-- Content Area -->
+            <div id="admin-content">
+                <!-- Analytics Section -->
+                <section id="tab-analytics" class="admin-tab-content">
+                    <div class="analytics-grid">
+                        <div class="analytic-card glass">
+                            <i class="fas fa-ambulance" style="color: var(--accent-red);"></i>
+                            <span class="analytic-val" id="stat-active">0</span>
+                            <span class="analytic-label">Active Cases</span>
+                        </div>
+                        <div class="analytic-card glass">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                            <span class="analytic-val" id="stat-completed">0</span>
+                            <span class="analytic-label">Resolved</span>
+                        </div>
+                        <div class="analytic-card glass">
+                            <i class="fas fa-hospital" style="color: var(--primary);"></i>
+                            <span class="analytic-val" id="stat-hospitals">0</span>
+                            <span class="analytic-label">Facilities</span>
+                        </div>
+                    </div>
+
+                    <div class="glass" style="padding: 25px;">
+                        <h3>Hospital Performance</h3>
+                        <div id="hospital-stats-list" style="margin-top: 20px;"></div>
+                    </div>
+                </section>
+
+                <!-- Hospitals Section -->
+                <section id="tab-hospitals" class="admin-tab-content" style="display: none;">
+                    <div class="glass" style="padding: 25px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3>Manage Facilities</h3>
+                            <button class="btn btn-sm" id="btn-add-hosp"><i class="fas fa-plus"></i> Add
+                                Hospital</button>
+                        </div>
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Contact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hospital-admin-list"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Patients Section -->
+                <section id="tab-patients" class="admin-tab-content" style="display: none;">
+                    <div class="glass" style="padding: 25px;">
+                        <h3>Patient Directory</h3>
+                        <table class="admin-table" style="margin-top: 20px;">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patient-admin-list"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Emergency Feed Section -->
+                <section id="tab-emergencies" class="admin-tab-content" style="display: none;">
+                    <div class="glass" style="padding: 25px;">
+                        <h3>Global Emergency Log</h3>
+                        <div id="emergency-admin-feed" style="margin-top: 20px;"></div>
+                    </div>
+                </section>
+
+                <!-- Database Section -->
+                <section id="tab-database" class="admin-tab-content" style="display: none;">
+                    <div class="glass" style="padding: 25px;">
+                        <h3>Storage Inspection</h3>
+                        <pre class="db-overview-json" id="db-viewer"></pre>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="hosp-modal" class="modal">
+        <div class="modal-content glass" style="max-width: 500px;">
+            <h3>Add New Hospital</h3>
+            <form id="hosp-form" style="margin-top: 20px;">
+                <input type="text" id="h-name" placeholder="Hospital Name" class="glass"
+                    style="width: 100%; padding: 12px; margin-bottom: 10px;" required>
+                <input type="text" id="h-address" placeholder="Address" class="glass"
+                    style="width: 100%; padding: 12px; margin-bottom: 10px;" required>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="number" step="any" id="h-lat" placeholder="Latitude" class="glass"
+                        style="width: 100%; padding: 12px; margin-bottom: 10px;" required>
+                    <input type="number" step="any" id="h-lng" placeholder="Longitude" class="glass"
+                        style="width: 100%; padding: 12px; margin-bottom: 10px;" required>
+                </div>
+                <input type="text" id="h-phone" placeholder="Phone Number" class="glass"
+                    style="width: 100%; padding: 12px; margin-bottom: 10px;" required>
+                <input type="email" id="h-email" placeholder="Gmail ID" class="glass"
+                    style="width: 100%; padding: 12px; margin-bottom: 20px;" required>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn" style="flex: 2;">Save Facility</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1;"
+                        id="btn-cancel-hosp">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { dataService } from './DataService.js';
+
+        const user = dataService.getCurrentUser();
+        if (!user || user.role !== 'admin') {
+            window.location.href = 'login.html';
+        }
+
+        function init() {
+            document.getElementById('admin-name').innerText = user.username;
+            refreshData();
+
+            // Setup Listeners
+            document.getElementById('btn-analytics').onclick = () => switchTab('analytics');
+            document.getElementById('btn-hospitals').onclick = () => switchTab('hospitals');
+            document.getElementById('btn-patients').onclick = () => switchTab('patients');
+            document.getElementById('btn-emergencies').onclick = () => switchTab('emergencies');
+            document.getElementById('btn-database').onclick = () => switchTab('database');
+
+            document.getElementById('btn-add-hosp').onclick = () => document.getElementById('hosp-modal').style.display = 'block';
+            document.getElementById('btn-cancel-hosp').onclick = () => document.getElementById('hosp-modal').style.display = 'none';
+
+            document.getElementById('hosp-form').onsubmit = (e) => {
+                e.preventDefault();
+                const data = {
+                    name: document.getElementById('h-name').value,
+                    address: document.getElementById('h-address').value,
+                    lat: parseFloat(document.getElementById('h-lat').value),
+                    lng: parseFloat(document.getElementById('h-lng').value),
+                    phone: document.getElementById('h-phone').value,
+                    email: document.getElementById('h-email').value,
+                    image: 'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?auto=format&fit=crop&q=80&w=400'
+                };
+                dataService.addHospital(data);
+                document.getElementById('hosp-modal').style.display = 'none';
+                refreshData();
+                alert('Hospital added successfully');
+            };
+
+            document.getElementById('logout-btn').onclick = () => {
+                dataService.logout();
+                window.location.href = 'index.html';
+            };
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.admin-tab-content').forEach(s => s.style.display = 'none');
+            document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(`tab-${tabId}`).style.display = 'block';
+            document.getElementById(`btn-${tabId}`).classList.add('active');
+            refreshData();
+        }
+
+        function refreshData() {
+            const stats = dataService.getSystemAnalytics();
+
+            // Analytics
+            document.getElementById('stat-active').innerText = stats.activeCases;
+            document.getElementById('stat-completed').innerText = stats.completedCases;
+            document.getElementById('stat-hospitals').innerText = stats.totalHospitals;
+
+            const perfList = document.getElementById('hospital-stats-list');
+            perfList.innerHTML = stats.hospitals.map(h => `
+                <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee;">
+                    <span><strong>${h.name}</strong></span>
+                    <div>
+                        <span class="status-badge status-${h.status}">${h.status}</span>
+                        <span style="margin-left: 20px;"><strong>${h.cases}</strong> Cases</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // Hospitals
+            const hospList = document.getElementById('hospital-admin-list');
+            hospList.innerHTML = dataService.getHospitals().map(h => `
+                <tr>
+                    <td>${h.name}</td>
+                    <td><span class="status-badge status-${h.status}">${h.status}</span></td>
+                    <td><a href="tel:${h.phone}" class="clickable-phone"><i class="fas fa-phone-alt"></i> ${h.phone}</a></td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" onclick="window.delHosp(${h.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Patients
+            const patientList = document.getElementById('patient-admin-list');
+            patientList.innerHTML = dataService.getAllUsers().filter(u => u.role === 'patient').map(u => `
+                <tr>
+                    <td>${u.username}</td>
+                    <td>${u.email}</td>
+                    <td>${new Date(u.id).toLocaleDateString()}</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="window.delUser(${u.id})">Rem</button></td>
+                </tr>
+            `).join('');
+
+            // Emergencies
+            const feed = document.getElementById('emergency-admin-feed');
+            const requests = JSON.parse(localStorage.getItem('requests') || '[]');
+            feed.innerHTML = requests.reverse().map(r => `
+                <div class="glass animate-pop" style="padding: 20px; margin-bottom: 20px; font-size: 0.95rem; border-left: 5px solid ${r.status === 'pending' ? 'var(--accent-red)' : 'var(--success)'};">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 5px;">${r.patientName}</h3>
+                            <span class="status-badge status-${r.status}">${r.status.toUpperCase()}</span>
+                        </div>
+                        <span class="text-muted" style="font-size: 0.8rem;">${new Date(r.timestamp).toLocaleString()}</span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <p><strong><i class="fas fa-phone"></i></strong> ${r.patientPhone}</p>
+                        <p><strong><i class="fas fa-envelope"></i></strong> ${r.patientEmail}</p>
+                        <p><strong><i class="fas fa-map-marker-alt"></i></strong> Lat: ${r.lat.toFixed(4)}, Lng: ${r.lng.toFixed(4)}</p>
+                        <p><strong><i class="fas fa-hospital"></i></strong> Assigned: ${r.hospitalName}</p>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.03); padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                        <p class="text-muted"><strong>Condition:</strong> ${r.symptoms || 'No symptoms reported'}</p>
+                    </div>
+
+                    ${r.status === 'pending' ? `
+                        <button class="btn" style="background: var(--success); width: auto; padding: 10px 20px;" onclick="window.dispatchEmergency(${r.id})">
+                            <i class="fas fa-ambulance"></i> Confirm & Dispatch
+                        </button>
+                    ` : `
+                        <p style="color: var(--success); font-weight: 600;"><i class="fas fa-check-circle"></i> Emergency Confirmed & Email Sent</p>
+                    `}
+                </div>
+            `).join('') || '<p style="text-align:center; padding: 40px;">No emergency requests logged.</p>';
+        }
+
+        window.dispatchEmergency = async (id) => {
+            if (confirm('Confirm this emergency and dispatch the medical team?')) {
+                const success = await dataService.updateRequestStatus(id, 'confirmed');
+                if (success) {
+                    alert('Emergency team dispatched successfully. Patient notified via email.');
+                    refreshData();
+                }
+            }
+        };
+
+
+        // Database
+        const db = {
+            hospitals: dataService.getHospitals(),
+            users: dataService.getAllUsers(),
+            requests: requests,
+            inbox: JSON.parse(localStorage.getItem('inbox'))
+        };
+        document.getElementById('db-viewer').textContent = JSON.stringify(db, null, 4);
+        }
+
+        window.delHosp = (id) => {
+            if (confirm('Delete facility?')) {
+                dataService.deleteHospital(id);
+                refreshData();
+            }
+        };
+
+        window.delUser = (id) => {
+            if (confirm('Remove patient?')) {
+                dataService.deleteUser(id);
+                refreshData();
+            }
+        };
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>

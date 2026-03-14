@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard | EmergencyAssist</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .user-profile {
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 3px solid var(--white);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 10px 5%;
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .mode-toggle {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .mode-toggle:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i> RapidCare
+        </div>
+        <nav style="display: flex; align-items: center; gap: 20px;">
+            <div class="notification-bell">
+                <i class="fas fa-bell mode-toggle"></i>
+                <div class="notification-dot"></div>
+            </div>
+            <i class="fas fa-moon mode-toggle" id="theme-toggle"></i>
+            <ul style="display: flex; list-style: none; gap: 20px;">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="dashboard-container">
+
+        <div class="user-profile glass">
+            <div class="avatar-container">
+                <img id="profile-img-preview" src="" class="avatar" style="display:none;">
+                <div class="avatar" id="user-initials">JS</div>
+                <label for="profile-pic-upload" class="avatar-upload">
+                    <i class="fas fa-camera"></i>
+                </label>
+                <input type="file" id="profile-pic-upload" hidden accept="image/*">
+            </div>
+            <div>
+                <h2 id="user-name">Loading...</h2>
+                <p id="user-email">...</p>
+                <p><span class="status-badge status-accepted" id="user-role"><i class="fas fa-user-circle"></i>
+                        RapidCare Verified</span></p>
+            </div>
+        </div>
+
+        <div class="stats-summary">
+            <div class="summary-card glass">
+                <h4>Active Status</h4>
+                <div class="summary-count" id="active-sos-status" style="font-size: 1.2rem; color: var(--success);">
+                    NORMAL</div>
+                <p>No Active Emergency</p>
+            </div>
+            <div class="summary-card glass">
+                <h4>Documents</h4>
+                <div class="summary-count" id="doc-count">0</div>
+                <p>Records Saved</p>
+            </div>
+            <div class="summary-card glass">
+                <h4>Medications</h4>
+                <div class="summary-count" id="med-count">0</div>
+                <p>Active Prescriptions</p>
+            </div>
+            <div class="summary-card glass">
+                <h4>Last SOS</h4>
+                <div class="summary-count" id="last-sos-date" style="font-size: 1rem;">N/A</div>
+                <p>Emergency Frequency</p>
+            </div>
+        </div>
+
+        <!-- SOS Tracker Section (Hidden by default, shown when SOS active) -->
+        <div id="active-tracker-hub" style="display: none; margin-bottom: 30px;">
+            <div class="glass" style="padding: 25px;">
+                <h3 style="color: var(--accent-red); margin-bottom: 20px;"><i class="fas fa-satellite-dish"></i>
+                    RapidCare Live Rescue Tracker</h3>
+                <div class="dual-map-container">
+                    <div class="map-box">
+                        <h4 style="margin-bottom: 10px;"><i class="fas fa-user"></i> Your Current Location</h4>
+                        <div id="map-patient"></div>
+                    </div>
+                    <div class="map-box">
+                        <h4 style="margin-bottom: 10px;"><i class="fas fa-ambulance"></i> Medical Team En Route</h4>
+                        <div id="map-team"></div>
+                    </div>
+                </div>
+                <div class="tracker-info"
+                    style="display: flex; justify-content: space-around; margin-top: 20px; text-align: center;">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem;">DISTANCE</p>
+                        <h3 id="live-distance">-- KM</h3>
+                    </div>
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem;">ESTIMATED ARRIVAL</p>
+                        <h3 id="live-eta">-- MINS</h3>
+                    </div>
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem;">STATUS</p>
+                        <span class="status-badge" style="background: var(--accent-red); color: white;">TEAM EN
+                            ROUTE</span>
+                    </div>
+                </div>
+                <!-- Call Ambulance Action -->
+                <div id="tracker-call-action"
+                    style="margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(0,0,0,0.1); text-align: center;">
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">DIRECT EMERGENCY
+                        CONTACT:</p>
+                    <div style="display: flex; gap: 15px; justify-content: center; align-items: center;">
+                        <h3 id="live-hospital-phone" style="color: var(--primary);">--</h3>
+                        <a id="live-call-link" href="#" class="btn"
+                            style="width: auto; margin:0; background: var(--success);">
+                            <i class="fas fa-phone-alt"></i> CALL NOW
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-sections-grid"
+            style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-bottom: 30px;">
+            <div class="clinical-section">
+                <!-- Medical Documents -->
+                <div class="glass" style="padding: 25px; margin-bottom: 30px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3><i class="fas fa-file-medical"></i> Medical Records & Documents</h3>
+                        <label for="doc-upload" class="btn" style="width: auto; margin:0;"><i class="fas fa-upload"></i>
+                            Upload</label>
+                        <input type="file" id="doc-upload" hidden multiple>
+                    </div>
+                    <div id="doc-list" class="doc-grid">
+                        <!-- Dynamic Docs -->
+                    </div>
+                </div>
+
+                <!-- Medications -->
+                <div class="glass" style="padding: 25px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3><i class="fas fa-pills"></i> My Current Medications</h3>
+                        <button class="btn" id="add-med-btn" style="width: auto; margin:0;"><i class="fas fa-plus"></i>
+                            Add Medicine</button>
+                    </div>
+                    <div id="med-list" class="med-grid">
+                        <!-- Dynamic Meds -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <div class="glass" style="padding: 25px;">
+                    <h3><i class="fas fa-history"></i> SOS History</h3>
+                    <div id="sos-history-container" style="margin-top: 20px;">
+                        <!-- Mini cards for history -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass" style="padding: 30px;">
+            <h3><i class="fab fa-google" style="color: #ea4335;"></i> Secure Inbox</h3>
+            <div id="inbox-list" style="margin-top: 15px;">
+                <!-- Dynamic Inbox Messages -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Medication Modal -->
+    <div class="modal-overlay" id="med-modal">
+        <div class="modal-content glass animate-pop">
+            <span class="close-modal">&times;</span>
+            <h2 id="med-modal-title">Add Medication</h2>
+            <form id="med-form" class="modal-form" style="margin-top: 20px;">
+                <input type="hidden" id="med-id">
+                <div class="form-group"><input type="text" id="med-name" placeholder="Medicine Name" required></div>
+                <div class="form-group"><input type="text" id="med-dosage" placeholder="Dosage (e.g. 500mg)" required>
+                </div>
+                <div class="form-group">
+                    <select id="med-freq"
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="Once daily">Once daily</option>
+                        <option value="Twice daily">Twice daily</option>
+                        <option value="Three times daily">Three times daily</option>
+                    </select>
+                </div>
+                <div class="form-group"><input type="text" id="med-time"
+                        placeholder="Time (e.g. Morning / Afternoon / Night)"></div>
+                <div class="form-group"><input type="text" id="med-duration" placeholder="Duration (e.g. 7 days)"></div>
+                <div class="form-group"><textarea id="med-notes" placeholder="Notes"></textarea></div>
+                <button type="submit" class="btn">Save Medication</button>
+            </form>
+        </div>
+    </div>
+    </div>
+
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script type="module">
+        import { dataService } from './DataService.js';
+
+        const user = dataService.getCurrentUser();
+        let maps = { patient: null, team: null };
+        let markers = { patient: null, ambulance: null };
+        let animationInterval = null;
+
+        if (!user || user.role !== 'patient') {
+            window.location.href = 'login.html';
+        }
+
+        async function init() {
+            setupTheme();
+            updateDashboardUI();
+            setupEventListeners();
+
+            // Check for active SOS on load
+            checkActiveEmergency();
+
+            // Refresh dashboards periodically
+            setInterval(() => {
+                checkActiveEmergency();
+                updateSummaryStats();
+            }, 5000);
+        }
+
+        function setupTheme() {
+            const settings = dataService.getUISettings();
+            if (settings.darkMode) {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-toggle').className = 'fas fa-sun mode-toggle';
+            }
+        }
+
+        function updateDashboardUI() {
+            document.getElementById('user-name').innerText = user.username;
+            document.getElementById('user-email').innerText = user.email;
+            document.getElementById('user-initials').innerText = user.username.split(' ').map(n => n[0]).join('').toUpperCase();
+
+            if (user.medicalHistory?.profilePic) {
+                const img = document.getElementById('profile-img-preview');
+                img.src = user.medicalHistory.profilePic;
+                img.style.display = 'block';
+                document.getElementById('user-initials').style.display = 'none';
+            }
+
+            updateSummaryStats();
+            renderDocuments();
+            renderMedications();
+            renderSOSHistory();
+            renderInbox();
+        }
+
+        function updateSummaryStats() {
+            const allRequests = JSON.parse(localStorage.getItem('requests') || '[]');
+            const userRequests = allRequests.filter(r => r.patientId === user.id);
+            const docs = dataService.getDocuments(user.id);
+            const meds = dataService.getMedications(user.id);
+
+            document.getElementById('doc-count').innerText = docs.length;
+            document.getElementById('med-count').innerText = meds.length;
+
+            if (userRequests.length > 0) {
+                const last = userRequests[userRequests.length - 1];
+                document.getElementById('last-sos-date').innerText = new Date(last.timestamp).toLocaleDateString();
+            }
+        }
+
+        function renderDocuments() {
+            const docs = dataService.getDocuments(user.id);
+            const container = document.getElementById('doc-list');
+
+            if (docs.length === 0) {
+                container.innerHTML = '<div class="upload-area" onclick="document.getElementById(\'doc-upload\').click()"><i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--primary-light);"></i><p>Drop medical reports here or click to upload</p></div>';
+                return;
+            }
+
+            container.innerHTML = docs.map(d => `
+                <div class="doc-card glass animate-pop">
+                    <i class="fas ${getDocIcon(d.type)} fa-2x" style="color: var(--primary);"></i>
+                    <div style="flex: 1;">
+                        <h4 style="font-size: 0.9rem; margin-bottom: 2px;">${d.name}</h4>
+                        <p style="font-size: 0.75rem; color: var(--text-muted);">${new Date(d.date).toLocaleDateString()} • ${(d.size / 1024).toFixed(1)} KB</p>
+                    </div>
+                    <button class="btn-delete" onclick="deleteDoc(${d.id})" style="background:none; border:none; color: var(--accent-red); cursor:pointer;"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function getDocIcon(type) {
+            if (type.includes('pdf')) return 'fa-file-pdf';
+            if (type.includes('image')) return 'fa-file-image';
+            return 'fa-file-alt';
+        }
+
+        function renderMedications() {
+            const meds = dataService.getMedications(user.id);
+            const container = document.getElementById('med-list');
+
+            if (meds.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">No medications tracked.</p>';
+                return;
+            }
+
+            container.innerHTML = meds.map(m => `
+                <div class="med-card-item glass animate-pop">
+                    <div style="display: flex; justify-content: space-between;">
+                        <h3 style="color: var(--primary);"><i class="fas fa-pill"></i> ${m.name}</h3>
+                        <div>
+                            <button onclick="editMed(${m.id})" style="background:none; border:none; color: var(--primary); cursor:pointer;"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteMed(${m.id})" style="background:none; border:none; color: var(--accent-red); cursor:pointer;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <p><strong>Dosage:</strong> ${m.dosage}</p>
+                    <p><i class="fas fa-clock"></i> ${m.frequency} (${m.time})</p>
+                    <p><strong>Duration:</strong> ${m.duration}</p>
+                    ${m.notes ? `<p style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">Note: ${m.notes}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderSOSHistory() {
+            const allRequests = JSON.parse(localStorage.getItem('requests') || '[]');
+            const userRequests = allRequests.filter(r => r.patientId === user.id).reverse();
+            const container = document.getElementById('sos-history-container');
+
+            container.innerHTML = userRequests.slice(0, 5).map(r => `
+                <div style="padding: 12px; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-weight: 600; font-size: 0.9rem;">${r.hospitalName}</span>
+                        <span class="status-badge status-${r.status}" style="font-size: 0.6rem;">${r.status}</span>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">${new Date(r.timestamp).toLocaleString()}</p>
+                </div>
+            `).join('') || '<p style="text-align:center; padding: 20px;">No history.</p>';
+        }
+
+        function checkActiveEmergency() {
+            const allRequests = JSON.parse(localStorage.getItem('requests') || '[]');
+            const active = allRequests.find(r => r.patientId === user.id && r.status !== 'completed');
+            const hub = document.getElementById('active-tracker-hub');
+            const statusLabel = document.getElementById('active-sos-status');
+
+            if (active) {
+                hub.style.display = 'block';
+                statusLabel.innerText = 'EMERGENCY ACTIVE';
+                statusLabel.style.color = 'var(--accent-red)';
+
+                // Update Hospital Phone
+                const phone = active.hospitalPhone || '102';
+                document.getElementById('live-hospital-phone').innerText = phone;
+                document.getElementById('live-call-link').href = `tel:${phone}`;
+
+                if (!maps.patient) {
+                    initDualMaps(active);
+                }
+            } else {
+                hub.style.display = 'none';
+                statusLabel.innerText = 'NORMAL';
+                statusLabel.style.color = 'var(--success)';
+                if (maps.patient) {
+                    maps.patient.remove();
+                    maps.team.remove();
+                    maps = { patient: null, team: null };
+                    clearInterval(animationInterval);
+                }
+            }
+        }
+
+        function initDualMaps(request) {
+            // Map 1: Patient
+            maps.patient = L.map('map-patient', { zoomControl: false }).setView([request.lat, request.lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(maps.patient);
+            L.marker([request.lat, request.lng]).addTo(maps.patient).bindPopup("You are here").openPopup();
+
+            // Map 2: Team (Hospital to Patient)
+            // Hospital coords or default center
+            const hospLat = 8.5772 + 0.02;
+            const hospLng = 77.0700 + 0.02;
+
+            maps.team = L.map('map-team', { zoomControl: false }).setView([hospLat, hospLng], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(maps.team);
+
+            const ambIcon = L.divIcon({
+                className: 'amb-icon',
+                html: '<div style="background: var(--accent-red); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0,0,0,0.5); border: 2px solid white;"><i class="fas fa-ambulance"></i></div>',
+                iconSize: [30, 30]
+            });
+
+            markers.ambulance = L.marker([hospLat, hospLng], { icon: ambIcon }).addTo(maps.team);
+            L.marker([request.lat, request.lng], {
+                icon: L.divIcon({ html: '<i class="fas fa-house-user" style="color:var(--primary); font-size: 1.5rem;"></i>', iconSize: [20, 20] })
+            }).addTo(maps.team);
+
+            // Animate path
+            const start = [hospLat, hospLng];
+            const end = [request.lat, request.lng];
+            let step = 0;
+            const totalSteps = 100;
+
+            animationInterval = setInterval(() => {
+                step++;
+                if (step > totalSteps) step = 0; // Loop animation
+
+                const currentLat = start[0] + (end[0] - start[0]) * (step / totalSteps);
+                const currentLng = start[1] + (end[1] - start[1]) * (step / totalSteps);
+                markers.ambulance.setLatLng([currentLat, currentLng]);
+
+                const dist = dataService.calculateDistance(currentLat, currentLng, end[0], end[1]);
+                document.getElementById('live-distance').innerText = dist.toFixed(2) + " KM";
+                document.getElementById('live-eta').innerText = Math.ceil(dist * 2) + " MINS";
+
+                maps.team.setView([currentLat, currentLng], 13);
+            }, 500);
+        }
+
+        function setupEventListeners() {
+            // Theme Toggle
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                const isDark = document.body.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    document.body.removeAttribute('data-theme');
+                    document.getElementById('theme-toggle').className = 'fas fa-moon mode-toggle';
+                    dataService.updateUISettings({ darkMode: false });
+                } else {
+                    document.body.setAttribute('data-theme', 'dark');
+                    document.getElementById('theme-toggle').className = 'fas fa-sun mode-toggle';
+                    dataService.updateUISettings({ darkMode: true });
+                }
+            });
+
+            // Profile Picture
+            document.getElementById('profile-pic-upload').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        dataService.updateProfilePic(user.id, event.target.result);
+                        updateDashboardUI();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Document Upload
+            document.getElementById('doc-upload').addEventListener('change', async (e) => {
+                const files = e.target.files;
+                for (let file of files) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        dataService.uploadDocument(user.id, {
+                            name: file.name,
+                            type: file.type,
+                            size: file.size,
+                            content: event.target.result
+                        });
+                        renderDocuments();
+                        updateSummaryStats();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Med Modal
+            const medModal = document.getElementById('med-modal');
+            document.getElementById('add-med-btn').addEventListener('click', () => {
+                document.getElementById('med-form').reset();
+                document.getElementById('med-id').value = '';
+                document.getElementById('med-modal-title').innerText = 'Add Medication';
+                medModal.style.display = 'flex';
+            });
+
+            document.querySelector('.close-modal').addEventListener('click', () => {
+                medModal.style.display = 'none';
+            });
+
+            document.getElementById('med-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const medData = {
+                    id: document.getElementById('med-id').value ? parseInt(document.getElementById('med-id').value) : null,
+                    name: document.getElementById('med-name').value,
+                    dosage: document.getElementById('med-dosage').value,
+                    frequency: document.getElementById('med-freq').value,
+                    time: document.getElementById('med-time').value,
+                    duration: document.getElementById('med-duration').value,
+                    notes: document.getElementById('med-notes').value
+                };
+                dataService.saveMedication(user.id, medData);
+                medModal.style.display = 'none';
+                renderMedications();
+                updateSummaryStats();
+            });
+
+            document.getElementById('logout-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                dataService.logout();
+                window.location.href = 'index.html';
+            });
+        }
+
+        // Global functions for inline tags
+        window.deleteDoc = (id) => {
+            if (confirm('Delete this record?')) {
+                dataService.deleteDocument(user.id, id);
+                renderDocuments();
+                updateSummaryStats();
+            }
+        };
+
+        window.deleteMed = (id) => {
+            if (confirm('Remove medication?')) {
+                dataService.deleteMedication(user.id, id);
+                renderMedications();
+                updateSummaryStats();
+            }
+        };
+
+        window.editMed = (id) => {
+            const med = dataService.getMedications(user.id).find(m => m.id === id);
+            if (med) {
+                document.getElementById('med-id').value = med.id;
+                document.getElementById('med-name').value = med.name;
+                document.getElementById('med-dosage').value = med.dosage;
+                document.getElementById('med-freq').value = med.frequency;
+                document.getElementById('med-time').value = med.time;
+                document.getElementById('med-duration').value = med.duration;
+                document.getElementById('med-notes').value = med.notes;
+                document.getElementById('med-modal-title').innerText = 'Edit Medication';
+                document.getElementById('med-modal').style.display = 'flex';
+            }
+        };
+
+        // Existing renderInbox from previous version
+        function renderInbox() {
+            const messages = dataService.getInbox(user.id);
+            const inboxList = document.getElementById('inbox-list');
+            if (messages.length === 0) {
+                inboxList.innerHTML = '<p style="text-align:center; padding: 20px;">No messages.</p>';
+                return;
+            }
+            inboxList.innerHTML = messages.map(msg => `
+                <div class="inbox-item ${msg.isEmergency ? 'emergency-mail' : ''}" style="margin-bottom:10px;">
+                    <div class="mail-header">
+                        <strong>${msg.sender}</strong>
+                        <span class="mail-time">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="mail-body">${msg.body}</div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>
